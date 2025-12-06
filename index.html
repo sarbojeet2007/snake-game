@@ -1,154 +1,464 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Snake Game</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake Game</title>
     <style>
-        body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background-color: #f0f0f0;
-            font-family: Arial, sans-serif;
+        * {
             margin: 0;
             padding: 0;
-            touch-action: manipulation;
-            overflow: hidden;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-        #homeScreen, #gameContainer {
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            text-align: center;
+            padding: 15px;
+            overflow-x: hidden;
+            touch-action: manipulation;
         }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .screen {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #homeScreen {
+            display: flex;
+        }
+
         #gameContainer {
-            position: relative;
-            margin-top: 10px;
             display: none;
         }
-        canvas {
-            border: 2px solid #333;
-            max-width: 100%;
-            display: block;
+
+        h1 {
+            color: #2E8B57;
+            font-size: clamp(28px, 5vw, 40px);
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
         }
+
+        h2 {
+            color: #333;
+            font-size: clamp(20px, 4vw, 28px);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        p {
+            color: #666;
+            font-size: clamp(14px, 3vw, 16px);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .mode-description {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            width: 100%;
+            border: 2px solid #e0e0e0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: clamp(12px, 3vw, 16px) clamp(20px, 5vw, 32px);
+            font-size: clamp(16px, 4vw, 18px);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+        }
+
+        .secondary-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .secondary-btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+
+        .warning-btn {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+        }
+
+        .warning-btn:hover {
+            background: linear-gradient(135deg, #e03a60 0%, #e04427 100%);
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: auto;
+            max-width: 400px;
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: #2c3e50;
+            touch-action: none;
+        }
+
+        #scoreDisplay {
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: bold;
+            color: #2E8B57;
+            margin: 15px 0;
+            text-align: center;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
         #gameOver {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background-color: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.9);
             color: white;
-            padding: 20px;
-            border-radius: 10px;
+            padding: 25px;
+            border-radius: 20px;
             text-align: center;
             display: none;
-            z-index: 10;
+            z-index: 100;
+            width: 90%;
+            max-width: 400px;
         }
-        button {
-            margin: 10px;
-            padding: 15px 30px;
-            background-color: #4CAF50;
+
+        #gameOver h2 {
             color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 18px;
-            min-width: 200px;
+            font-size: clamp(24px, 5vw, 32px);
+            margin-bottom: 15px;
         }
-        button:hover {
-            background-color: #45a049;
+
+        #finalScore {
+            color: #4CAF50;
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: bold;
+            margin: 15px 0;
         }
-        #restartButton {
-            margin-top: 10px;
-            padding: 10px 20px;
-            font-size: 16px;
-            min-width: auto;
-        }
-        #scoreDisplay {
-            font-size: 24px;
-            margin: 10px 0;
-        }
-        #mobileControls {
+
+        .mobile-controls {
             display: none;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
             width: 100%;
             max-width: 400px;
-            margin-top: 10px;
-            grid-template-columns: 1fr 1fr 1fr;
-            grid-template-rows: auto auto;
-            gap: 5px;
         }
+
+        .mobile-controls.active {
+            display: grid;
+        }
+
         .mobile-btn {
-            background-color: #4CAF50;
+            aspect-ratio: 1;
+            font-size: clamp(20px, 5vw, 28px);
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
             color: white;
             border: none;
-            border-radius: 5px;
-            padding: 15px;
-            font-size: 20px;
-            text-align: center;
-            touch-action: manipulation;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
         }
+
         .mobile-btn:active {
-            background-color: #45a049;
+            background: linear-gradient(135deg, #3d8b40 0%, #357a38 100%);
+            transform: scale(0.9);
         }
+
         #upBtn {
             grid-column: 2;
             grid-row: 1;
         }
+
         #leftBtn {
             grid-column: 1;
             grid-row: 2;
         }
+
         #downBtn {
             grid-column: 2;
             grid-row: 2;
         }
+
         #rightBtn {
             grid-column: 3;
             grid-row: 2;
         }
-        .mode-description {
-            margin: 20px;
-            padding: 15px;
-            background-color: #e9e9e9;
-            border-radius: 8px;
+
+        .controls-info {
+            color: #666;
+            font-size: clamp(12px, 3vw, 14px);
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .mobile-controls {
+                display: none !important;
+            }
+            
+            .controls-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .screen {
+                padding: 20px 15px;
+            }
+            
+            .mode-description {
+                padding: 15px;
+            }
+            
+            #gameCanvas {
+                max-width: 100%;
+                border-width: 2px;
+            }
+            
+            .mobile-controls {
+                gap: 8px;
+            }
+            
+            .mobile-btn {
+                min-height: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .screen {
+                padding: 15px 10px;
+                border-radius: 15px;
+            }
+            
+            .mode-description {
+                padding: 12px;
+                margin: 10px 0;
+            }
+            
+            button {
+                min-height: 45px;
+                padding: 12px 16px;
+            }
+            
+            .mobile-btn {
+                min-height: 50px;
+            }
+            
+            h1 {
+                font-size: 24px;
+                margin-bottom: 15px;
+            }
+            
+            h2 {
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .mobile-btn {
+                min-height: 45px;
+                font-size: 16px;
+            }
+            
+            .screen {
+                padding: 12px 8px;
+            }
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin: 10px 0;
+            padding: 0 10px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2E8B57;
+        }
+
+        .food-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff416c;
+            display: none;
+        }
+
+        #gameCanvasContainer {
+            position: relative;
+            width: 100%;
             max-width: 400px;
         }
-        h1 {
-            color: #2E8B57;
+
+        #foodCounter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff416c;
+            display: none;
         }
     </style>
 </head>
 <body>
-    <div id="homeScreen">
-        <h1>Snake Game</h1>
-        <div class="mode-description">
-            <h2>Normal Mode</h2>
-            <p>Classic snake game with one food at a time. Eat to grow and don't hit yourself!</p>
-            <button id="normalModeBtn">Play Normal Mode</button>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen">
+            <h1>🐍 Snake Game</h1>
+            
+            <div class="mode-description">
+                <h2>Normal Mode</h2>
+                <p>Classic snake gameplay with one food at a time. Eat food to grow longer. Avoid hitting yourself!</p>
+                <button id="normalModeBtn" class="primary-btn">🎮 Play Normal Mode</button>
+            </div>
+            
+            <div class="mode-description">
+                <h2>Ultra Mode</h2>
+                <p>Food frenzy! Unlimited food appears constantly. Grow as fast as you can in this challenging mode!</p>
+                <button id="ultraModeBtn" class="secondary-btn">⚡ Play Ultra Mode</button>
+            </div>
+            
+            <div class="controls-info">
+                <p>📱 On mobile: Use touch buttons below<br>
+                   🖥️ On desktop: Use arrow keys</p>
+            </div>
         </div>
-        <div class="mode-description">
-            <h2>Ultra Mode</h2>
-            <p>Unlimited food frenzy! Food appears constantly - how fast can you grow?</p>
-            <button id="ultraModeBtn">Play Ultra Mode</button>
-        </div>
-    </div>
 
-    <div id="gameContainer">
-        <div id="scoreDisplay">Score: 0</div>
-        <canvas id="gameCanvas" width="400" height="400"></canvas>
-        <div id="gameOver">
-            <h2>Game Over!</h2>
-            <p id="finalScore">You scored: 0 points</p>
-            <button id="restartButton">Play Again</button>
-            <button id="homeButton">Back to Home</button>
-        </div>
-        
-        <div id="mobileControls">
-            <button class="mobile-btn" id="upBtn">↑</button>
-            <button class="mobile-btn" id="leftBtn">←</button>
-            <button class="mobile-btn" id="downBtn">↓</button>
-            <button class="mobile-btn" id="rightBtn">→</button>
+        <!-- Game Screen -->
+        <div id="gameContainer" class="screen">
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div class="stat-label">SCORE</div>
+                    <div id="scoreDisplay" class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">MODE</div>
+                    <div id="modeDisplay" class="stat-value">NORMAL</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">SPEED</div>
+                    <div id="speedDisplay" class="stat-value">NORMAL</div>
+                </div>
+            </div>
+
+            <div id="gameCanvasContainer">
+                <canvas id="gameCanvas"></canvas>
+                <div id="foodCounter">🍎 0</div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameOver">
+                <h2>Game Over!</h2>
+                <p id="finalScore">You scored: 0 points</p>
+                <div class="button-group">
+                    <button id="restartButton" class="primary-btn">🔄 Play Again</button>
+                    <button id="homeButton" class="secondary-btn">🏠 Back to Home</button>
+                </div>
+            </div>
+
+            <!-- Mobile Controls -->
+            <div class="mobile-controls">
+                <button class="mobile-btn" id="upBtn">↑</button>
+                <button class="mobile-btn" id="leftBtn">←</button>
+                <button class="mobile-btn" id="downBtn">↓</button>
+                <button class="mobile-btn" id="rightBtn">→</button>
+            </div>
+            
+            <div class="controls-info">
+                <p>Use the buttons above or arrow keys to control the snake</p>
+            </div>
         </div>
     </div>
 
@@ -161,32 +471,39 @@
         const restartButton = document.getElementById('restartButton');
         const homeButton = document.getElementById('homeButton');
         const scoreDisplay = document.getElementById('scoreDisplay');
-        const mobileControls = document.getElementById('mobileControls');
+        const modeDisplay = document.getElementById('modeDisplay');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const foodCounter = document.getElementById('foodCounter');
+        const mobileControls = document.querySelector('.mobile-controls');
         const homeScreen = document.getElementById('homeScreen');
         const gameContainer = document.getElementById('gameContainer');
         const normalModeBtn = document.getElementById('normalModeBtn');
         const ultraModeBtn = document.getElementById('ultraModeBtn');
         
         // Game mode
-        let gameMode = 'normal'; // 'normal' or 'ultra'
-        let foods = []; // Array to hold multiple foods in ultra mode
+        let gameMode = 'normal';
+        let foods = [];
+        let gameSpeed = 100;
+        let isMobile = false;
         
         // Adjust canvas size for mobile
         function resizeCanvas() {
-            const maxWidth = Math.min(window.innerWidth - 20, 400);
+            const maxWidth = Math.min(window.innerWidth * 0.9, 400);
             canvas.width = maxWidth;
-            canvas.height = maxWidth; // Keep it square
+            canvas.height = maxWidth;
             
-            // Show mobile controls on small screens
-            if (window.innerWidth <= 768) {
-                mobileControls.style.display = 'grid';
+            // Check if mobile
+            isMobile = window.innerWidth <= 768;
+            
+            // Show mobile controls on mobile
+            if (isMobile) {
+                mobileControls.classList.add('active');
             } else {
-                mobileControls.style.display = 'none';
+                mobileControls.classList.remove('active');
             }
         }
         
         window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
         
         // Load images
         const backgroundImg = new Image();
@@ -205,15 +522,12 @@
         let gameInterval;
         let score = 0;
         let gridSize = 20;
-        let tileCount = canvas.width / gridSize;
+        let tileCount;
         let imagesLoaded = 0;
         
         // Check when all images are loaded
         function imageLoaded() {
             imagesLoaded++;
-            if (imagesLoaded === 3) {
-                // Images loaded, ready to play
-            }
         }
         
         backgroundImg.onload = imageLoaded;
@@ -223,6 +537,14 @@
         // Initialize game
         function initGame(mode) {
             gameMode = mode;
+            
+            // Update displays
+            modeDisplay.textContent = mode.toUpperCase();
+            speedDisplay.textContent = 'NORMAL';
+            
+            // Reset canvas
+            resizeCanvas();
+            tileCount = canvas.width / gridSize;
             
             // Reset snake
             snake = [];
@@ -236,31 +558,36 @@
             
             // Reset score
             score = 0;
-            scoreDisplay.textContent = 'Score: 0';
+            scoreDisplay.textContent = '0';
             
             // Reset foods
             foods = [];
+            foodCounter.style.display = 'none';
             
             // Place initial food
             if (gameMode === 'normal') {
                 placeFood();
+                gameSpeed = 100;
             } else {
-                // Ultra mode - place several foods
+                // Ultra mode
                 for (let i = 0; i < 5; i++) {
                     placeFood();
                 }
+                gameSpeed = 90;
+                foodCounter.style.display = 'block';
+                updateFoodCounter();
             }
             
             // Hide home screen, show game
             homeScreen.style.display = 'none';
-            gameContainer.style.display = 'block';
+            gameContainer.style.display = 'flex';
             
             // Hide game over screen
             gameOverDiv.style.display = 'none';
             
             // Start game loop
             if (gameInterval) clearInterval(gameInterval);
-            gameInterval = setInterval(gameLoop, 100);
+            gameInterval = setInterval(gameLoop, gameSpeed);
         }
         
         // Game loop
@@ -273,36 +600,42 @@
             drawGame();
             
             // In ultra mode, occasionally add new food
-            if (gameMode === 'ultra' && Math.random() < 0.05) {
+            if (gameMode === 'ultra' && Math.random() < 0.03) {
                 placeFood();
+                updateFoodCounter();
+                
+                // Increase speed as score increases
+                if (score > 0 && score % 5 === 0 && gameSpeed > 50) {
+                    gameSpeed -= 2;
+                    clearInterval(gameInterval);
+                    gameInterval = setInterval(gameLoop, gameSpeed);
+                    speedDisplay.textContent = 'FAST';
+                }
             }
         }
         
         // Move snake
         function moveSnake() {
-            // Update direction
             direction = nextDirection;
             
-            // Get head position
             const head = {x: snake[0].x, y: snake[0].y};
             
-            // Move head based on direction
             switch (direction) {
                 case 'up':
                     head.y -= gridSize;
-                    if (head.y < 0) head.y = canvas.height - gridSize; // Wrap around
+                    if (head.y < 0) head.y = canvas.height - gridSize;
                     break;
                 case 'down':
                     head.y += gridSize;
-                    if (head.y >= canvas.height) head.y = 0; // Wrap around
+                    if (head.y >= canvas.height) head.y = 0;
                     break;
                 case 'left':
                     head.x -= gridSize;
-                    if (head.x < 0) head.x = canvas.width - gridSize; // Wrap around
+                    if (head.x < 0) head.x = canvas.width - gridSize;
                     break;
                 case 'right':
                     head.x += gridSize;
-                    if (head.x >= canvas.width) head.x = 0; // Wrap around
+                    if (head.x >= canvas.width) head.x = 0;
                     break;
             }
             
@@ -310,26 +643,24 @@
             let foodEaten = false;
             for (let i = 0; i < foods.length; i++) {
                 if (head.x === foods[i].x && head.y === foods[i].y) {
-                    // Remove the eaten food
                     foods.splice(i, 1);
                     foodEaten = true;
                     score++;
-                    scoreDisplay.textContent = 'Score: ' + score;
+                    scoreDisplay.textContent = score;
                     
-                    // In normal mode, place new food
                     if (gameMode === 'normal') {
                         placeFood();
+                    } else {
+                        updateFoodCounter();
                     }
                     break;
                 }
             }
             
             if (!foodEaten) {
-                // Remove tail (snake doesn't grow)
                 snake.pop();
             }
             
-            // Add new head
             snake.unshift(head);
         }
         
@@ -340,8 +671,9 @@
                 y: Math.floor(Math.random() * tileCount) * gridSize
             };
             
-            // Make sure food doesn't appear on snake
             let validPosition = true;
+            
+            // Check snake collision
             for (let i = 0; i < snake.length; i++) {
                 if (newFood.x === snake[i].x && newFood.y === snake[i].y) {
                     validPosition = false;
@@ -349,7 +681,7 @@
                 }
             }
             
-            // Also check it doesn't overlap existing foods in ultra mode
+            // Check food collision in ultra mode
             if (gameMode === 'ultra') {
                 for (let i = 0; i < foods.length; i++) {
                     if (newFood.x === foods[i].x && newFood.y === foods[i].y) {
@@ -361,17 +693,21 @@
             
             if (validPosition) {
                 foods.push(newFood);
+                return true;
             } else {
-                // Try again if position wasn't valid
-                placeFood();
+                return placeFood();
             }
         }
         
-        // Check for collisions (only with itself)
+        // Update food counter for ultra mode
+        function updateFoodCounter() {
+            foodCounter.textContent = `🍎 ${foods.length}`;
+        }
+        
+        // Check for collisions
         function checkCollision() {
             const head = snake[0];
             
-            // Check if snake hit itself
             for (let i = 1; i < snake.length; i++) {
                 if (head.x === snake[i].x && head.y === snake[i].y) {
                     return true;
@@ -384,7 +720,7 @@
         // Game over
         function gameOver() {
             clearInterval(gameInterval);
-            finalScoreDisplay.textContent = 'You scored: ' + score + ' points';
+            finalScoreDisplay.textContent = `You scored: ${score} points`;
             gameOverDiv.style.display = 'block';
         }
         
@@ -467,7 +803,7 @@
             e.preventDefault();
         });
         
-        // Also add click events for devices that might use mouse with touch screens
+        // Click events for mobile
         document.getElementById('upBtn').addEventListener('click', function(e) {
             if (direction !== 'down') nextDirection = 'up';
             e.preventDefault();
@@ -501,6 +837,24 @@
         homeButton.addEventListener('click', function() {
             gameContainer.style.display = 'none';
             homeScreen.style.display = 'flex';
+            clearInterval(gameInterval);
+        });
+        
+        // Prevent scrolling on mobile when touching controls
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.classList.contains('mobile-btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        
+        // Initialize on load
+        window.addEventListener('load', function() {
+            resizeCanvas();
+            // Show mobile controls on mobile devices
+            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                mobileControls.classList.add('active');
+                isMobile = true;
+            }
         });
     </script>
 </body>
